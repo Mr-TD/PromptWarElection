@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Election Timeline — India 2026{% endblock %}
+
+{% block head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>2026 Election Timeline</h1>
+    <p class="page-sub">Live tracking of key dates and milestones — from ECI notification to oath of office.</p>
+    <div id="connection-indicator" class="connection-indicator disconnected" aria-live="polite">● Connecting…</div>
+</section>
+
+<div id="live-stats" class="live-stats glass" aria-label="Live statistics">
+    <div class="stat-item"><span class="stat-label">Connected</span><span class="stat-value" id="stat-users">-</span></div>
+    <div class="stat-item"><span class="stat-label">Completed</span><span class="stat-value" id="stat-done">-</span></div>
+    <div class="stat-item"><span class="stat-label">In Progress</span><span class="stat-value" id="stat-prog">-</span></div>
+    <div class="stat-item"><span class="stat-label">Upcoming</span><span class="stat-value" id="stat-pend">-</span></div>
+</div>
+
+<div class="timeline-filter">
+    <label for="status-filter">Filter by status:</label>
+    <select id="status-filter">
+        <option value="">All</option>
+        <option value="pending">Pending</option>
+        <option value="in-progress">In Progress</option>
+        <option value="completed">Completed</option>
+    </select>
+</div>
+
+<div id="timeline-container" class="tl-container">
+    <p class="loading-text">Loading timeline…</p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('timeline-container');
+    const filter = document.getElementById('status-filter');
+    let allEvents = [];
+
+    function renderEvents(events) {
+        if (!events.length) { container.innerHTML = '<p>No events match this filter.</p>'; return; }
+        container.innerHTML = '<div class="tl-line"></div>' + events.map((e, i) => `
+            <div class="tl-item ${e.status} ${i % 2 ? 'right' : 'left'}" id="tl-event-${e.id}" style="animation-delay:${i * 0.06}s">
+                <div class="tl-dot status-${e.status}"></div>
+                <div class="tl-card glass">
+                    <span class="tl-date">${new Date(e.event_date).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'})}</span>
+                    <h3>${e.title}</h3>
+                    <p>${e.description}</p>
+                    <div class="tl-badges">
+                        <span class="badge badge-status-${e.status}">${e.status}</span>
+                        <span class="badge badge-cat">${e.category}</span>
+                        <span class="badge badge-${e.importance}">${e.importance}</span>
+                    </div>
+                    <a href="/api/calendar-link/${e.id}" target="_blank" rel="noopener"
+                       class="btn-calendar" title="Add to Google Calendar"
+                       onclick="event.preventDefault(); addToCalendar(${e.id})">
+                        📅 Add to Google Calendar
+                    </a>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Add to Google Calendar
+    window.addToCalendar = function(eventId) {
+        fetch('/api/calendar-link/' + eventId)
+            .then(r => r.json())
+            .then(data => {
+                if (data.calendar_url) {
+                    window.open(data.calendar_url, '_blank', 'noopener');
+                }
+            })
+            .catch(err => console.error('Calendar link error:', err));
+    };
+
+    // Fetch via API
+    fetch('/api/timeline')
+        .then(r => r.json())
+        .then(data => {
+            allEvents = data.sort((a, b) => new Date(a.event_date) - new Date(b.event_date));
+            renderEvents(allEvents);
+        })
+        .catch(() => container.innerHTML = '<p class="error-text">Error loading timeline.</p>');
+
+    // Filter
+    filter.addEventListener('change', function() {
+        const v = this.value;
+        renderEvents(v ? allEvents.filter(e => e.status === v) : allEvents);
+    });
+
+    // Live stats
+    fetch('/api/live/stats')
+        .then(r => r.json())
+        .then(s => {
+            document.getElementById('stat-users').textContent = s.connected_users;
+            document.getElementById('stat-done').textContent = s.completed + '/' + s.total_events;
+            document.getElementById('stat-prog').textContent = s.in_progress;
+            document.getElementById('stat-pend').textContent = s.pending;
+        });
+
+    // WebSocket
+    if (typeof io !== 'undefined') {
+        const sock = io({reconnection:true, reconnectionDelay:3000});
+        sock.on('connection_established', () => {
+            document.getElementById('connection-indicator').className = 'connection-indicator connected';
+            document.getElementById('connection-indicator').textContent = '● Live';
+            sock.emit('request_stats');
+        });
+        sock.on('disconnect', () => {
+            document.getElementById('connection-indicator').className = 'connection-indicator disconnected';
+            document.getElementById('connection-indicator').textContent = '● Disconnected';
+        });
+        sock.on('live_stats', s => {
+            document.getElementById('stat-users').textContent = s.connected_users;
+            document.getElementById('stat-done').textContent = s.completed + '/' + s.total_events;
+            document.getElementById('stat-prog').textContent = s.in_progress;
+            document.getElementById('stat-pend').textContent = s.pending;
+        });
+        sock.on('event_status_changed', data => {
+            const el = document.getElementById('tl-event-' + data.event_id);
+            if (el) { el.classList.add('pulse'); setTimeout(() => el.classList.remove('pulse'), 1500); }
+        });
+    }
+});
+</script>
+{% endblock %}

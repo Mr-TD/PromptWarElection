@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}India 2026 General Election — Interactive Guide{% endblock %}
+
+{% block content %}
+<section class="hero" aria-label="Welcome banner">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+        <p class="hero-badge">🇮🇳 India 2026 General Election</p>
+        <h1>Your Vote. <span class="accent">Your Voice.</span></h1>
+        <p class="hero-sub">Understand the complete election journey — from voter registration to counting day — in an interactive, step-by-step guide.</p>
+        <div class="countdown" id="election-countdown" aria-live="polite">
+            <div class="cd-item"><span id="cd-days" class="cd-num">--</span><span class="cd-label">Days</span></div>
+            <div class="cd-item"><span id="cd-hours" class="cd-num">--</span><span class="cd-label">Hours</span></div>
+            <div class="cd-item"><span id="cd-mins" class="cd-num">--</span><span class="cd-label">Minutes</span></div>
+            <div class="cd-item"><span id="cd-secs" class="cd-num">--</span><span class="cd-label">Seconds</span></div>
+        </div>
+        <p class="countdown-label">until Election Season begins — 1 May 2026</p>
+        <div class="cta-buttons">
+            <a href="/process" class="btn btn-primary">Start Learning</a>
+            <a href="/timeline" class="btn btn-outline">View Timeline</a>
+        </div>
+    </div>
+</section>
+
+<section class="features" aria-label="Key features">
+    <h2 class="section-title">What You'll Learn</h2>
+    <div class="features-grid">
+        <a href="/process" class="feature-card glass" aria-label="Election process guide">
+            <div class="feature-icon">📋</div>
+            <h3>Election Process</h3>
+            <p>Step-by-step guide from voter registration to casting your vote using EVM & VVPAT.</p>
+        </a>
+        <a href="/timeline" class="feature-card glass" aria-label="Election timeline">
+            <div class="feature-icon">📅</div>
+            <h3>Live Timeline</h3>
+            <p>20 key milestones from ECI notification through oath of office — tracked in real time.</p>
+        </a>
+        <a href="/faq" class="feature-card glass" aria-label="Frequently asked questions">
+            <div class="feature-icon">❓</div>
+            <h3>FAQs</h3>
+            <p>Answers to 12 common questions about EPIC, NOTA, MCC, NRI voting and more.</p>
+        </a>
+        <a href="/resources" class="feature-card glass" aria-label="Official resources">
+            <div class="feature-icon">🔗</div>
+            <h3>Resources</h3>
+            <p>Direct links to NVSP, ECI, MyNeta and other official election platforms.</p>
+        </a>
+    </div>
+</section>
+
+<section class="upcoming-section" aria-label="Upcoming events">
+    <h2 class="section-title">Upcoming Events</h2>
+    <div id="upcoming-events" class="upcoming-grid">
+        <p class="loading-text">Loading upcoming events…</p>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    // Countdown to 1 May 2026
+    const TARGET = new Date('2026-05-01T00:00:00+05:30').getTime();
+    function tick() {
+        const diff = TARGET - Date.now();
+        if (diff <= 0) {
+            document.getElementById('election-countdown').innerHTML =
+                '<p class="cd-live">🔴 Election Season is LIVE!</p>';
+            return;
+        }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        document.getElementById('cd-days').textContent = d;
+        document.getElementById('cd-hours').textContent = h;
+        document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+        document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+        requestAnimationFrame(tick);
+    }
+    tick();
+
+    // Upcoming events
+    fetch('/api/timeline/upcoming')
+        .then(r => r.json())
+        .then(data => {
+            const el = document.getElementById('upcoming-events');
+            if (!data.length) { el.innerHTML = '<p>No upcoming events.</p>'; return; }
+            el.innerHTML = data.map(e => `
+                <div class="upcoming-card glass">
+                    <span class="uc-date">${new Date(e.event_date).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'})}</span>
+                    <h3>${e.title}</h3>
+                    <p>${e.description.substring(0, 100)}…</p>
+                    <span class="badge badge-${e.importance}">${e.importance}</span>
+                </div>
+            `).join('');
+        })
+        .catch(() => {
+            document.getElementById('upcoming-events').innerHTML = '<p>Could not load events.</p>';
+        });
+})();
+</script>
+{% endblock %}

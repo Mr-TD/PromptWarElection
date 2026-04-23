@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}FAQ — India 2026 Election{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Frequently Asked Questions</h1>
+    <p class="page-sub">Find answers to common questions about the Indian election process.</p>
+</section>
+
+<div class="faq-controls">
+    <label for="faq-category">Filter by category:</label>
+    <select id="faq-category">
+        <option value="">All Categories</option>
+    </select>
+</div>
+
+<div id="faq-list" class="faq-list">
+    <p class="loading-text">Loading FAQs…</p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const catSelect = document.getElementById('faq-category');
+
+    function loadFAQs(category) {
+        const url = category ? '/api/faq?category=' + encodeURIComponent(category) : '/api/faq';
+        fetch(url)
+            .then(r => r.json())
+            .then(data => {
+                const list = document.getElementById('faq-list');
+                if (!data.length) { list.innerHTML = '<p>No FAQs in this category.</p>'; return; }
+                list.innerHTML = data.map((faq, i) => `
+                    <div class="faq-item glass" style="animation-delay:${i * 0.05}s">
+                        <button class="faq-q" aria-expanded="false" aria-controls="faq-a-${i}">
+                            <span>${faq.question}</span>
+                            <span class="faq-chevron">&#9662;</span>
+                        </button>
+                        <div class="faq-a" id="faq-a-${i}" hidden>
+                            <p>${faq.answer}</p>
+                            ${faq.category ? '<span class="badge badge-cat">' + faq.category + '</span>' : ''}
+                        </div>
+                    </div>
+                `).join('');
+
+                list.querySelectorAll('.faq-q').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const open = this.getAttribute('aria-expanded') === 'true';
+                        this.setAttribute('aria-expanded', String(!open));
+                        document.getElementById(this.getAttribute('aria-controls')).hidden = open;
+                    });
+                });
+            })
+            .catch(() => {
+                document.getElementById('faq-list').innerHTML = '<p class="error-text">Error loading FAQs.</p>';
+            });
+    }
+
+    // Populate categories
+    fetch('/api/faq/categories')
+        .then(r => r.json())
+        .then(cats => {
+            cats.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c; opt.textContent = c;
+                catSelect.appendChild(opt);
+            });
+        })
+        .catch(() => {}); // silently ignore if endpoint unavailable
+
+    catSelect.addEventListener('change', () => loadFAQs(catSelect.value));
+    loadFAQs('');
+});
+</script>
+{% endblock %}
