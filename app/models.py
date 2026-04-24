@@ -3,7 +3,8 @@ Database models for the Election Process Assistant
 """
 
 from app import db
-from datetime import datetime
+from datetime import datetime, timezone
+from typing import Any, Dict, List
 
 
 class ElectionProcess(db.Model):
@@ -14,12 +15,15 @@ class ElectionProcess(db.Model):
     description = db.Column(db.Text, nullable=False)
     estimated_duration = db.Column(db.String(100))
     difficulty_level = db.Column(db.String(20))
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     steps = db.relationship('ProcessStep', backref='process', cascade='all, delete-orphan')
     timeline_events = db.relationship('TimelineEvent', backref='process', cascade='all, delete-orphan')
 
-    def to_dict(self):
+    def __repr__(self) -> str:
+        return f"<ElectionProcess {self.name}>"
+
+    def to_dict(self) -> Dict[str, Any]:
         return {
             'id': self.id,
             'name': self.name,
@@ -43,7 +47,10 @@ class ProcessStep(db.Model):
     resources = db.Column(db.JSON, default=list)
     estimated_time = db.Column(db.String(100))
 
-    def to_dict(self):
+    def __repr__(self) -> str:
+        return f"<ProcessStep {self.title}>"
+
+    def to_dict(self) -> Dict[str, Any]:
         return {
             'id': self.id,
             'step_number': self.step_number,
@@ -67,9 +74,12 @@ class TimelineEvent(db.Model):
     category = db.Column(db.String(100))
     status = db.Column(db.String(50), default='pending')
     details = db.Column(db.JSON, default=dict)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
-    def to_dict(self):
+    def __repr__(self) -> str:
+        return f"<TimelineEvent {self.title}>"
+
+    def to_dict(self) -> Dict[str, Any]:
         return {
             'id': self.id,
             'event_date': self.event_date.isoformat(),
@@ -91,9 +101,12 @@ class FAQ(db.Model):
     answer = db.Column(db.Text, nullable=False)
     category = db.Column(db.String(100))
     order = db.Column(db.Integer)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
-    def to_dict(self):
+    def __repr__(self) -> str:
+        return f"<FAQ {self.question[:30]}...>"
+
+    def to_dict(self) -> Dict[str, Any]:
         return {
             'id': self.id,
             'question': self.question,

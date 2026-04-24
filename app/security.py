@@ -7,13 +7,14 @@ import html
 import time
 import functools
 from collections import defaultdict
-from flask import request, jsonify
+from flask import request, jsonify, Response
 
 
 # ── Security Headers ─────────────────────────────────────────
 
-def apply_security_headers(response):
+def apply_security_headers(response: Response) -> Response:
     """Add security headers to every response via @after_request."""
+    from flask import current_app
 
     # Content Security Policy — allows Google services
     csp_directives = [
@@ -41,6 +42,10 @@ def apply_security_headers(response):
 
     # Permissions Policy — disable unnecessary features
     response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=(self)'
+
+    # HSTS for production
+    if current_app.config.get('SESSION_COOKIE_SECURE'):
+        response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
 
     return response
 

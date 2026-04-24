@@ -51,6 +51,10 @@ def create_app(config_name: str = 'development') -> Flask:
     from app.security import apply_security_headers
     app.after_request(apply_security_headers)
 
+    # ── Error handlers ───────────────────────────────────
+    from app.errors import register_error_handlers
+    register_error_handlers(app)
+
     # ── Blueprints ───────────────────────────────────────
     from app.routes import main_bp, api_bp
     app.register_blueprint(main_bp)

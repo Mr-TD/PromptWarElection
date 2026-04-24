@@ -1,8 +1,16 @@
-﻿# Election Assistant - Interactive Guide
+# India 2026 Election Assistant
 
-A comprehensive, user-friendly web application that helps citizens understand the US election process, timelines, and voting steps in an interactive and accessible way.
+An advanced, interactive, and highly accessible web application designed to guide citizens through the **India 2026 General Election** process. This platform provides real-time updates, educational resources, and AI-powered assistance to ensure every voter is informed and empowered.
 
-## Features
+## 🚀 Key Features
+
+- **🤖 Gemini AI Assistant**: Real-time Q&A chatbot powered by Google Gemini AI for election-related queries.
+- **📊 Live Election Timeline**: Real-time updates via WebSockets for key election phases and announcements.
+- **📍 Polling Station Finder**: Integrated Google Maps for locating nearest ECI offices and stations.
+- **🌍 Multi-language Support**: Real-time website translation powered by Google Translate.
+- **📅 Google Calendar Integration**: One-click reminders for voting phases and important dates.
+- **📉 Data Integration**: Constituency-level analytics integrated with Google Sheets API.
+- **♿ High Accessibility**: Advanced toolbar for font scaling, high contrast mode, and screen-reader optimizations.
 
 ### 🎯 Core Features
 - **Election Process Guide**: Step-by-step walkthrough of the voting process
