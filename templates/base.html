@@ -43,6 +43,25 @@
         </nav>
     </header>
 
+    <!-- Gemini AI Chat Bot -->
+    <div id="gemini-chat-launcher" class="ai-chat-launcher" title="Ask Election Bot">
+        <i class="fas fa-robot"></i>
+    </div>
+
+    <div id="gemini-chat-window" class="ai-chat-window glass-panel hidden">
+        <div class="chat-header">
+            <h3><i class="fas fa-robot"></i> Gemini AI Assistant</h3>
+            <button id="close-chat" class="btn-icon"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+            <div class="message system">Namaste! I am your India 2026 Election Assistant. How can I help you today?</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Ask a question..." aria-label="Ask AI Bot">
+            <button id="send-chat" class="btn-primary">Send</button>
+        </div>
+    </div>
+
     <main id="main-content" role="main">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}

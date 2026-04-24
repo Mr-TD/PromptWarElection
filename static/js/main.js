@@ -20,6 +20,64 @@ document.addEventListener('DOMContentLoaded', () => {
                 toggle.setAttribute('aria-expanded', 'false');
             }
         });
+
+        // ── AI Chat Logic ──────────────────────────────────────────
+        const chatLauncher = document.getElementById('gemini-chat-launcher');
+        const chatWindow = document.getElementById('gemini-chat-window');
+        const closeChat = document.getElementById('close-chat');
+        const sendChat = document.getElementById('send-chat');
+        const chatInput = document.getElementById('chat-input');
+        const chatMessages = document.getElementById('chat-messages');
+
+        if (chatLauncher && chatWindow) {
+            chatLauncher.addEventListener('click', () => {
+                chatWindow.classList.toggle('hidden');
+                if (!chatWindow.classList.contains('hidden')) {
+                    chatInput.focus();
+                }
+            });
+
+            closeChat.addEventListener('click', () => {
+                chatWindow.classList.add('hidden');
+            });
+
+            const appendMessage = (text, type) => {
+                const div = document.createElement('div');
+                div.className = `message ${type}`;
+                div.textContent = text;
+                chatMessages.appendChild(div);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            };
+
+            const handleSend = async () => {
+                const question = chatInput.value.trim();
+                if (!question) return;
+
+                appendMessage(question, 'user');
+                chatInput.value = '';
+
+                try {
+                    const response = await fetch('/api/google/ask', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ question })
+                    });
+                    const result = await response.json();
+                    if (result.status === 'success') {
+                        appendMessage(result.data.answer, 'system');
+                    } else {
+                        appendMessage('Error: ' + result.message, 'system');
+                    }
+                } catch (err) {
+                    appendMessage('Failed to reach the AI assistant. Please try again later.', 'system');
+                }
+            };
+
+            sendChat.addEventListener('click', handleSend);
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleSend();
+            });
+        }
     }
 
     // ── Active nav link highlight ───────────────────────

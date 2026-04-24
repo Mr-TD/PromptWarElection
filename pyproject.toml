@@ -1,0 +1,28 @@
+[project]
+name = "election-assistant"
+version = "1.0.0"
+description = "Interactive guide for the India 2026 General Election"
+authors = [
+    {name = "Election Assistant Team"}
+]
+dependencies = [
+    "Flask>=2.3.3",
+    "Flask-SQLAlchemy>=3.0.5",
+    "Flask-CORS>=4.0.0",
+    "Flask-SocketIO>=5.3.5",
+    "google-generativeai>=0.3.1",
+    "gspread>=5.12.0",
+    "python-dotenv>=1.0.0",
+]
+requires-python = ">=3.9"
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I", "UP", "N", "ANN"]
+ignore = ["ANN101", "ANN102"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
